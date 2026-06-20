@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduTravel AI Prototype</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .phone {
+      width: 380px;
+      background: white;
+      border-radius: 40px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      overflow: hidden;
+      margin: 20px;
+    }
+    .status-bar {
+      background: #006D77;
+      color: white;
+      padding: 12px 20px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .app-header {
+      background: #006D77;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .app-header h1 {
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+    .app-header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .screen {
+      padding: 20px;
+      min-height: 500px;
+    }
+    .screen h2 {
+      color: #006D77;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+    .input-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #333;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 15px;
+      background: #f9fafb;
+    }
+    .btn {
+      background: #006D77;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: bold;
+      font-size: 16px;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .btn:hover {
+      background: #005059;
+    }
+    .recommendation-card {
+      background: #f0fdf4;
+      border-left: 6px solid #006D77;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+    .rec-header {
+      font-weight: bold;
+      font-size: 18px;
+      color: #006D77;
+    }
+    .detail {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 14px;
+      color: #555;
+    }
+    .alternative-card {
+      background: #fff7ed;
+      border-left: 6px solid #f59e0b;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    .tag {
+      display: inline-block;
+      background: #e0f2f1;
+      color: #006D77;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-right: 5px;
+    }
+    .sustainability {
+      background: #ecfdf5;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .leaf-icon {
+      font-size: 32px;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .nav-btn {
+      flex: 1;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>📶 🔋 91%</span>
+  </div>
+  <div class="app-header">
+    <h1>EduTravel AI</h1>
+    <p>Smart Student Travel Assistant</p>
+  </div>
+
+  <!-- Screen 1: Travel Search -->
+  <div id="searchScreen" class="screen">
+    <h2>Find Your Best Trip</h2>
+    <div class="input-group">
+      <label>From (City)</label>
+      <input type="text" id="from" placeholder="e.g. Hyderabad" value="Hyderabad">
+    </div>
+    <div class="input-group">
+      <label>To (City)</label>
+      <input type="text" id="to" placeholder="e.g. Visakhapatnam" value="Visakhapatnam">
+    </div>
+    <div class="input-group">
+      <label>Travel Date</label>
+      <input type="date" id="date" value="2026-06-15">
+    </div>
+    <div class="input-group">
+      <label>Budget (₹)</label>
+      <input type="number" id="budget" placeholder="1200" value="1200">
+    </div>
+    <div class="input-group">
+      <label>Preference</label>
+      <select id="preference">
+        <option value="comfortable">Comfortable</option>
+        <option value="cheap">Cheap</option>
+        <option value="fast">Fast</option>
+      </select>
+    </div>
+    <button class="btn" onclick="getRecommendation()">Get AI Recommendations</button>
+    <p style="font-size:12px; color:#888; margin-top:10px; text-align:center;">
+      🔒 Your data is private and used only for this recommendation.
+    </p>
+  </div>
+
+  <!-- Screen 2: AI Recommendation -->
+  <div id="recommendScreen" class="screen hidden">
+    <h2>✨ AI Recommendation</h2>
+    <div id="recommendationContent"></div>
+    <div class="nav-buttons">
+      <button class="nav-btn" onclick="showSustainability()">🌿 View Sustainability</button>
+      <button class="nav-btn" onclick="goBack()">← New Search</button>
+    </div>
+  </div>
+
+  <!-- Screen 3: Sustainability Score -->
+  <div id="sustainabilityScreen" class="screen hidden">
+    <h2>🌍 Your Impact</h2>
+    <div id="sustainabilityContent"></div>
+    <button class="nav-btn" style="margin-top:15px;" onclick="goToRecommendation()">← Back to Options</button>
+  </div>
+</div>
+
+<script>
+  // Store data for navigation
+  let currentRecommendation = null;
+
+  function getRecommendation() {
+    const from = document.getElementById('from').value || 'Hyderabad';
+    const to = document.getElementById('to').value || 'Visakhapatnam';
+    const budget = document.getElementById('budget').value || 1200;
+    const pref = document.getElementById('preference').value;
+
+    // Build recommendation based on input (simulated AI logic)
+    let rec = {
+      from, to,
+      date: document.getElementById('date').value,
+      budget, preference: pref,
+      primary: {
+        mode: 'Train',
+        cost: 650,
+        time: '10h',
+        comfort: 'High',
+        co2: 'Low',
+        why: 'Matches your comfort preference and fits budget. Low carbon footprint.'
+      },
+      alternative: {
+        mode: 'Bus',
+        cost: 900,
+        time: '12h',
+        comfort: 'Medium',
+        co2: 'Medium',
+        why: 'Available alternative, slightly higher cost but comfortable seating.'
+      }
+    };
+
+    // Customize based on preference (simple rule-based simulation)
+    if (pref === 'cheap') {
+      rec.primary.mode = 'Bus';
+      rec.primary.cost = 550;
+      rec.primary.time = '13h';
+      rec.primary.comfort = 'Medium';
+      rec.primary.co2 = 'Medium';
+      rec.primary.why = 'Lowest cost option within budget.';
+      rec.alternative.mode = 'Train (Sleeper)';
+      rec.alternative.cost = 450;
+      rec.alternative.time = '11h';
+      rec.alternative.comfort = 'Medium';
+      rec.alternative.co2 = 'Low';
+    } else if (pref === 'fast') {
+      rec.primary.mode = 'Flight';
+      rec.primary.cost = 1800;
+      rec.primary.time = '1.5h';
+      rec.primary.comfort = 'High';
+      rec.primary.co2 = 'High';
+      rec.primary.why = 'Fastest option, but exceeds budget. AI notes higher cost and carbon.';
+      rec.alternative.mode = 'Train (Vande Bharat)';
+      rec.alternative.cost = 950;
+      rec.alternative.time = '8h';
+      rec.alternative.comfort = 'High';
+      rec.alternative.co2 = 'Low';
+    }
+
+    currentRecommendation = rec;
+    renderRecommendation(rec);
+    showScreen('recommendScreen');
+  }
+
+  function renderRecommendation(rec) {
+    const primary = rec.primary;
+    const alt = rec.alternative;
+    const html = `
+      <div class="recommendation-card">
+        <div class="rec-header">✅ Recommended: ${primary.mode}</div>
+        <div class="detail"><span>💰 Cost</span> <strong>₹${primary.cost}</strong></div>
+        <div class="detail"><span>⏱ Time</span> <strong>${primary.time}</strong></div>
+        <div class="detail"><span>🛋 Comfort</span> <strong>${primary.comfort}</strong></div>
+        <div class="detail"><span>🌱 Carbon</span> <strong>${primary.co2}</strong></div>
+        <p style="margin-top:10px; font-style:italic; font-size:14px;">💡 ${primary.why}</p>
+      </div>
+      <div class="alternative-card">
+        <div class="rec-header" style="color:#b45309;">🔄 Alternative: ${alt.mode}</div>
+        <div class="detail"><span>💰 Cost</span> <strong>₹${alt.cost}</strong></div>
+        <div class="detail"><span>⏱ Time</span> <strong>${alt.time}</strong></div>
+        <div class="detail"><span>🛋 Comfort</span> <strong>${alt.comfort}</strong></div>
+        <div class="detail"><span>🌱 Carbon</span> <strong>${alt.co2}</strong></div>
+        <p style="margin-top:10px; font-style:italic; font-size:14px;">💡 ${alt.why}</p>
+      </div>
+    `;
+    document.getElementById('recommendationContent').innerHTML = html;
+  }
+
+  function showSustainability() {
+    if (!currentRecommendation) return;
+    const rec = currentRecommendation;
+    // Simple sustainability scoring
+    let primaryCo2Level = rec.primary.co2;
+    let ecoMessage = '';
+    let icon = '';
+    if (primaryCo2Level === 'Low') {
+      ecoMessage = 'Great choice! Train travel has a low carbon footprint, helping reduce emissions.';
+      icon = '🌿🌿🌿';
+    } else if (primaryCo2Level === 'Medium') {
+      ecoMessage = 'Moderate impact. Consider carpooling or train next time for an even greener trip.';
+      icon = '🌿🌿';
+    } else {
+      ecoMessage = 'This option has a higher carbon impact. Trains or buses are more sustainable alternatives.';
+      icon = '🌿';
+    }
+
+    const content = `
+      <div class="sustainability">
+        <div class="leaf-icon">${icon}</div>
+        <h3 style="margin:10px 0;">Sustainability Score</h3>
+        <p style="font-size:16px; font-weight:500;">${rec.primary.mode}: ${primaryCo2Level} CO₂</p>
+        <p style="color:#555; margin-top:8px;">${ecoMessage}</p>
+      </div>
+      <div style="margin-top:16px; background:#f3f4f6; padding:12px; border-radius:12px;">
+        <span style="font-weight:bold;">Remember:</span> Small choices add up. By picking low-carbon travel, you're contributing to <strong>SDG 11</strong> – Sustainable Cities.
+      </div>
+    `;
+    document.getElementById('sustainabilityContent').innerHTML = content;
+    showScreen('sustainabilityScreen');
+  }
+
+  function showScreen(screenId) {
+    document.getElementById('searchScreen').classList.add('hidden');
+    document.getElementById('recommendScreen').classList.add('hidden');
+    document.getElementById('sustainabilityScreen').classList.add('hidden');
+    document.getElementById(screenId).classList.remove('hidden');
+  }
+
+  function goBack() {
+    showScreen('searchScreen');
+  }
+
+  function goToRecommendation() {
+    showScreen('recommendScreen');
+  }
+</script>
+</body>
+</html>
